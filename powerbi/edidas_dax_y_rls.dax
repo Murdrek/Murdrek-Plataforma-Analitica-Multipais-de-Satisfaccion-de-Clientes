@@ -1,0 +1,114 @@
+// ============================================================================
+// PROYECTO: Plataforma Analítica Multipaís de Satisfacción y Lealtad (CSAT & NPS)
+// AUTOR: Elherian (https://elherian.cl)
+// DESCRIPCIÓN: Catálogo de Medidas DAX, Conmutación Bilingüe (ES/EN) y RLS
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. MÉTRICAS EJECUTIVAS HOMOLOGADAS (_Medidas)
+// ----------------------------------------------------------------------------
+
+Total Respuestas = 
+COUNTROWS('public vw_fact_respuestas')
+
+Satisfacción % = 
+DIVIDE(
+    AVERAGE('public vw_fact_respuestas'[puntaje_normalizado]),
+    100,
+    0
+)
+
+CSAT % = 
+VAR TotalEncuestas = [Total Respuestas]
+VAR RespuestasSatisfechas = 
+    CALCULATE(
+        COUNTROWS('public vw_fact_respuestas'),
+        'public vw_fact_respuestas'[puntaje_normalizado] >= 80
+    )
+RETURN
+DIVIDE(RespuestasSatisfechas, TotalEncuestas, 0)
+
+NPS = 
+VAR TotalEncuestas = [Total Respuestas]
+VAR Promotores = 
+    CALCULATE(
+        COUNTROWS('public vw_fact_respuestas'),
+        'public vw_fact_respuestas'[puntaje_normalizado] >= 90
+    )
+VAR Detractores = 
+    CALCULATE(
+        COUNTROWS('public vw_fact_respuestas'),
+        'public vw_fact_respuestas'[puntaje_normalizado] <= 60
+    )
+RETURN
+DIVIDE(Promotores - Detractores, TotalEncuestas, 0) * 100
+
+
+// ----------------------------------------------------------------------------
+// 2. CAPA SEMÁNTICA BILINGÜE DINÁMICA (Dim_Idioma)
+// ----------------------------------------------------------------------------
+
+Titulo_Dashboard = 
+IF(
+    SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES",
+    "Elherian | Monitor Ejecutivo de Satisfacción y Lealtad (PoC)",
+    "Elherian | Executive Satisfaction & Loyalty Monitor (PoC)"
+)
+
+Subtitulo_Dashboard = 
+IF(
+    SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES",
+    "Modelo homologado (escalas 1–7 y 0–10) • Gobernanza activa por País y Unidad de Negocio",
+    "Standardized model (1–7 & 0–10 scales) • Active governance by Country & Business Unit"
+)
+
+Lbl_Anio = 
+IF(SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES", "Año", "Year")
+
+Lbl_Pais = 
+IF(SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES", "País", "Country")
+
+Lbl_Unidad = 
+IF(SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES", "Unidad de Negocio", "Business Unit")
+
+Lbl_Respuestas = 
+IF(SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES", "Total Respuestas", "Total Responses")
+
+Lbl_Satisfaccion = 
+IF(SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES", "Satisfacción %", "Satisfaction %")
+
+Titulo_Grafico_NPS = 
+IF(
+    SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES",
+    "NPS por Unidad de Negocio y País",
+    "NPS by Business Unit & Country"
+)
+
+Titulo_Grafico_Evolucion = 
+IF(
+    SELECTEDVALUE(Dim_Idioma[Idioma], "ES") = "ES",
+    "Satisfacción % y CSAT % por Año-Mes",
+    "Satisfaction % & CSAT % by Year-Month"
+)
+
+
+// ----------------------------------------------------------------------------
+// 3. REGLA DE SEGURIDAD DINÁMICA A NIVEL DE FILA (Row-Level Security - RLS)
+// Aplicar en Modelado -> Administrar roles sobre 'public vw_fact_respuestas'
+// ----------------------------------------------------------------------------
+
+[RLS_Filtro_Usuario_Activo] =
+VAR UsuarioActual = USERPRINCIPALNAME()
+VAR PaisesPermitidos = 
+    CALCULATETABLE(
+        VALUES('public dim_seguridad_rls'[pais]),
+        'public dim_seguridad_rls'[email_usuario] = UsuarioActual
+    )
+VAR UnidadesPermitidas = 
+    CALCULATETABLE(
+        VALUES('public dim_seguridad_rls'[unidad_negocio]),
+        'public dim_seguridad_rls'[email_usuario] = UsuarioActual
+    )
+RETURN
+    RELATED('public vw_dim_pais'[pais]) IN PaisesPermitidos
+    && RELATED('public vw_dim_unidad_negocio'[unidad_negocio]) IN UnidadesPermitidas
