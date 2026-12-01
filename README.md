@@ -3,7 +3,7 @@
 [![Power BI](https://img.shields.io/badge/Power%20BI-Desktop%20%26%20Service-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)](https://powerbi.microsoft.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Star%20Schema-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![DAX](https://img.shields.io/badge/DAX-Biling%C3%BCe%20ES%2FEN-050507?style=for-the-badge)](https://learn.microsoft.com/en-us/dax/)
-[![Gobierno](https://img.shields.io/badge/Seguridad-RLS%20Din%C3%A1mico-10B981?style=for-the-badge)](#3-gobierno-de-datos-y-seguridad-a-nivel-de-fila-rls)
+[![Gobierno](https://img.shields.io/badge/Seguridad-RLS%20Din%C3%A1mico-10B981?style=for-the-badge)](#4-modelo-dimensional-star-schema-y-gobierno-rls)
 
 > **Desarrollado por [Elherian](https://elherian.cl)** — *Donde los datos cuentan su historia.*
 
@@ -43,6 +43,11 @@ Cambio instantáneo de títulos, subtítulos, etiquetas de tarjetas, segmentador
 
 ![Monitor Ejecutivo EN](Asses/dashboard_En.png)
 
+### Segmentación Granular & Simulación de Gobernanza Regional (Drill-Down)
+Filtrado multidimensional activo (**2026 · Chile · Unidad Servicios**) que demuestra el recálculo dinámico de métricas (`Satisfacción 76,92%`, `CSAT 69,23%`, `NPS +23,08`) y el aislamiento de contexto equivalente a la vista de un usuario regional gobernado por RLS.
+
+![Vista Filtrada Regional](Asses/dashboard_filtrado.png)
+
 ---
 
 ## 4. Modelo Dimensional (Star Schema) y Gobierno RLS
@@ -61,10 +66,13 @@ El modelo de datos separa estrictamente los hechos transaccionales de las dimens
 ## 5. Estructura del Repositorio
 
 ```text
-├── Asses/                       # Diagramas arquitectónicos y capturas del tablero (ES/EN & Star Schema)
+├── Asses/                       # Diagramas arquitectónicos y capturas del tablero (ES/EN, Drill-Down & Star Schema)
 │   ├── ARQUITECTURA.png
 │   ├── Modelo_Estrella.png
 │   ├── dashboard_es.png
-│   └── dashboard_En.png
+│   ├── dashboard_En.png
+│   └── dashboard_filtrado.png
 ├── database/                    # Scripts DDL del esquema estrella, vistas analíticas y matriz RLS en PostgreSQL
-├── etl/                         # Generación de datos sintéticos y rutinas de normaliza
+├── etl/                         # Generación de datos sintéticos y rutinas de normalización de escalas
+├── powerbi/                     # Medidas DAX de KPIs (CSAT/NPS), conmutación ES/EN y reglas de seguridad
+└── README.md                    # Documentación ejecutiva y técnica del caso de estudio
